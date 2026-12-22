@@ -17,3 +17,8 @@ test("reasons explain the score", () => {
   const r = reasons(COURSES[0], { goal: "python", level: "beginner", budget: 0 });
   assert.deepStrictEqual(r, ["covers python", "matches your level", "within budget"]);
 });
+
+test("short forms like js match", () => {
+  const top = rank(COURSES, { goal: "js", level: "beginner", budget: 20 })[0];
+  assert.strictEqual(top.name, "Web Foundations");
+});

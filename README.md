@@ -10,6 +10,8 @@ No sign-up, no server, no dependencies. It uses a transparent scoring formula, n
 - Match score from 0 to 100, with the reasons shown
 - Sort by best match, lowest price or shortest
 - Side-by-side comparison table
+- Add your own courses and compare them (saved in your browser)
+- Understands `js`, `py` and `ml`
 - Light and dark mode
 
 ## Use cases

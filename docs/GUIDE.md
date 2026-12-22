@@ -5,6 +5,8 @@
 2. Choose your level and budget in USD.
 3. Tick two or more courses to see them side by side.
 
+Use "Add a course you are considering" to compare real courses. They are saved only in your browser.
+
 ## How the score works
 | Part | Points |
 |---|---|
@@ -27,4 +29,4 @@ Add an object to `courses.js`:
 - `test.js`: tests
 
 ## Limits
-Goal matching uses exact words, so `js` does not match `javascript`.
+Goal matching uses whole words. `js`, `py` and `ml` are understood; other short forms are not.

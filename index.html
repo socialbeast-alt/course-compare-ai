@@ -27,6 +27,19 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);pad
 <label>Budget (USD)<input id="budget" type="number" min="0" value="50"></label>
 <label>Sort by<select id="sort"><option value="score">Best match</option><option value="price">Lowest price</option><option value="hours">Shortest</option></select></label>
 <p>Tick two or more courses to compare them side by side.</p>
+<details><summary>Add a course you are considering</summary>
+<form id="add">
+<label>Name<input name="name" required></label>
+<label>Level<select name="level"><option>beginner</option><option>intermediate</option><option>advanced</option></select></label>
+<label>Topics, separated by commas<input name="topics" required></label>
+<label>Price (USD)<input name="price" type="number" min="0" step="any" required></label>
+<label>Hours<input name="hours" type="number" min="1" step="any" required></label>
+<label>Rating out of 5<input name="rating" type="number" min="0" max="5" step="0.1" required></label>
+<button>Add course</button>
+</form>
+<p>Your courses stay in this browser.</p>
+<button id="clear" type="button">Remove my courses</button>
+</details>
 <div id="table" class="wide"></div>
 <main id="out" aria-live="polite"></main>
 <script src="courses.js"></script>
@@ -34,6 +47,9 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);pad
 <script>
 const $ = id => document.getElementById(id);
 const picked = new Set();
+let mine = [];
+try { mine = JSON.parse(localStorage.getItem("myCourses")) || []; } catch {}
+function save() { try { localStorage.setItem("myCourses", JSON.stringify(mine)); } catch {} }
 function table(list) {
   const chosen = list.filter(c => picked.has(c.name));
   $("table").replaceChildren();
@@ -48,7 +64,7 @@ function table(list) {
 }
 function show() {
   const want = { goal: $("goal").value, level: $("level").value, budget: Number($("budget").value) };
-  const list = rank(COURSES, want);
+  const list = rank([...COURSES, ...mine], want);
   const key = $("sort").value;
   if (key !== "score") list.sort((a, b) => a[key] - b[key]);
   table(list);
@@ -70,6 +86,16 @@ function show() {
     return a;
   }));
 }
+$("add").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  const name = f.name.trim();
+  if ([...COURSES, ...mine].some(c => c.name === name)) return alert("A course with that name already exists.");
+  mine.push({ name, level: f.level, topics: f.topics.toLowerCase().split(",").map(t => t.trim()).filter(Boolean),
+    price: Number(f.price), hours: Number(f.hours), rating: Number(f.rating) });
+  save(); e.target.reset(); show();
+});
+$("clear").addEventListener("click", () => { mine.forEach(c => picked.delete(c.name)); mine = []; save(); show(); });
 ["goal","level","budget","sort"].forEach(id => $(id).addEventListener("input", show));
 show();
 </script>
