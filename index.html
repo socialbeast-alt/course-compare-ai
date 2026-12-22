@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Course Compare</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef3f1;--ink:#14302b;--bar:#1f8a70;--line:#14302b33}
+@media(prefers-color-scheme:dark){:root{--bg:#10211e;--ink:#e4efeb;--bar:#4cc3a4;--line:#e4efeb33}}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Verdana,sans-serif;max-width:46rem;margin:auto;padding:1.5rem}
+h1{font:2.2rem/1.1 Georgia,serif}
+label{display:inline-block;margin:0 1rem 1rem 0}
+input,select{display:block;font:inherit;padding:.3rem}
+article{border-top:1px solid var(--line);padding:.8rem 0}
+article h2{font-size:1.05rem;margin:0}
+.bar{height:.5rem;background:var(--bar);margin:.4rem 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:.4rem;text-align:left}
+.wide{overflow-x:auto}
+</style>
+</head>
+<body>
+<h1>Which coding course fits you?</h1>
+<p>Sample courses for testing. They are not real.</p>
+<label>What do you want to learn?<input id="goal" value="python"></label>
+<label>Your level<select id="level"><option>beginner</option><option>intermediate</option><option>advanced</option></select></label>
+<label>Budget (USD)<input id="budget" type="number" min="0" value="50"></label>
+<label>Sort by<select id="sort"><option value="score">Best match</option><option value="price">Lowest price</option><option value="hours">Shortest</option></select></label>
+<p>Tick two or more courses to compare them side by side.</p>
+<div id="table" class="wide"></div>
+<main id="out" aria-live="polite"></main>
+<script src="courses.js"></script>
+<script src="compare.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const picked = new Set();
+function table(list) {
+  const chosen = list.filter(c => picked.has(c.name));
+  $("table").replaceChildren();
+  if (chosen.length < 2) return;
+  const t = document.createElement("table");
+  for (const [label, key] of [["Course","name"],["Match","score"],["Level","level"],["Price (USD)","price"],["Hours","hours"],["Rating","rating"]]) {
+    const row = t.insertRow();
+    row.append(Object.assign(document.createElement("th"), { textContent: label }));
+    chosen.forEach(c => row.insertCell().textContent = c[key]);
+  }
+  $("table").append(t);
+}
+function show() {
+  const want = { goal: $("goal").value, level: $("level").value, budget: Number($("budget").value) };
+  const list = rank(COURSES, want);
+  const key = $("sort").value;
+  if (key !== "score") list.sort((a, b) => a[key] - b[key]);
+  table(list);
+  $("out").replaceChildren(...list.map(c => {
+    const a = document.createElement("article");
+    const h = document.createElement("h2");
+    const bar = document.createElement("div");
+    const p = document.createElement("div");
+    h.textContent = `${c.name}: ${c.score}/100`;
+    bar.className = "bar";
+    bar.style.width = c.score + "%";
+    p.textContent = `${c.level}, $${c.price}, ${c.hours} hours, rated ${c.rating} of 5. Why: ${reasons(c, want).join(", ")}.`;
+    const pick = document.createElement("label");
+    const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: picked.has(c.name) });
+    box.style.display = "inline";
+    box.addEventListener("change", () => { box.checked ? picked.add(c.name) : picked.delete(c.name); table(list); });
+    pick.append(box, " Compare");
+    a.append(h, bar, p, pick);
+    return a;
+  }));
+}
+["goal","level","budget","sort"].forEach(id => $(id).addEventListener("input", show));
+show();
+</script>
+</body>
+</html>
